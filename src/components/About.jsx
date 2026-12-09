@@ -2,7 +2,6 @@ import React, { useState, useRef, useCallback, useEffect, memo } from 'react';
 // eslint-disable-next-line no-unused-vars
 import { motion, useInView } from 'framer-motion';
 import { FaDownload, FaRocket } from 'react-icons/fa';
-import OrbitingSkills from './ui/orbiting-skills';
 import GithubGraph from './ui/GithubGraph';
 import resume from '../assets/resume/Sabin-khatri.pdf';
 
@@ -96,23 +95,11 @@ const About = () => {
       />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10 w-full min-w-0">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="mx-auto max-w-4xl">
 
           {/* Orbiting Skills — tablet+ only */}
-          <motion.div
-            className="hidden md:flex lg:col-span-5 justify-center relative order-2 lg:order-1 min-w-0"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.8 }}
-          >
-            <div className="absolute inset-0 blur-[120px] rounded-full" style={{ background: 'rgba(var(--accent-rgb), 0.05)' }} />
-            <div className="relative w-full max-w-[280px] sm:max-w-[340px] lg:max-w-[400px] aspect-square">
-              <OrbitingSkills />
-            </div>
-          </motion.div>
-
           {/* Content */}
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6 md:space-y-8 text-center lg:text-left order-1 lg:order-2 min-w-0 w-full">
+          <div className="space-y-5 sm:space-y-6 md:space-y-8 text-center min-w-0 w-full">
 
             <motion.div
               initial={{ opacity: 0, x: 20 }}
@@ -128,11 +115,11 @@ const About = () => {
                   Me.
                 </span>
               </h2>
-              <div className="h-1 w-14 sm:w-20 bg-accent mx-auto lg:mx-0 rounded-full" />
+              <div className="h-1 w-14 sm:w-20 bg-accent mx-auto rounded-full" />
             </motion.div>
 
             <motion.p
-              className="text-sm sm:text-base md:text-lg lg:text-xl text-slate-400 leading-relaxed max-w-full sm:max-w-xl lg:max-w-2xl mx-auto lg:mx-0 font-light px-1 sm:px-0"
+              className="text-sm sm:text-base md:text-lg lg:text-xl text-slate-400 leading-relaxed max-w-2xl mx-auto font-light px-1 sm:px-0"
               initial={{ opacity: 0 }}
               animate={isInView ? { opacity: 1 } : {}}
               transition={{ delay: 0.2 }}
@@ -145,7 +132,7 @@ const About = () => {
               initial={{ opacity: 0, y: 12 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.3 }}
-              className="flex flex-wrap justify-center lg:hidden gap-2 px-1"
+              className="flex flex-wrap justify-center gap-2 px-1"
             >
               {SKILL_CHIPS.map((skill) => (
                 <span
@@ -158,7 +145,7 @@ const About = () => {
               ))}
             </motion.div>
 
-            <div className="flex justify-center lg:justify-start gap-6 sm:gap-10 md:gap-16">
+            <div className="flex justify-center gap-6 sm:gap-10 md:gap-16">
               {[
                 { to: 4, label: 'Featured Projects' },
                 { to: 6, label: 'Core Technologies' },
@@ -168,7 +155,7 @@ const About = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
                   transition={{ delay: 0.4 + i * 0.1 }}
-                  className="flex flex-col items-center lg:items-start"
+                  className="flex flex-col items-center"
                 >
                   <span className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white leading-none">
                     <AnimatedCounter to={s.to} trigger={isInView} />
@@ -181,7 +168,7 @@ const About = () => {
             </div>
 
             <motion.div
-              className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-1 sm:pt-2 justify-center lg:justify-start w-full max-w-md sm:max-w-none mx-auto lg:mx-0"
+              className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-1 sm:pt-2 justify-center w-full max-w-md sm:max-w-none mx-auto"
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.6 }}

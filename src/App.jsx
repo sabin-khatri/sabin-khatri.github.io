@@ -30,7 +30,6 @@ const Contact = lazy(() => import('./components/Contact'));
 const Footer = lazy(() => import('./components/Footer'));
 const MusicPlayer = lazy(() => import('./components/MusicPlayer'));
 const ExperienceWindow = lazy(() => import('./components/ExperienceWindow'));
-const Services = lazy(() => import('./components/Services'));
 
 const IDLE_TIMEOUT_MS = 45000;
 
@@ -299,9 +298,6 @@ function AppContent() {
               </LazySection>
               <LazySection sectionId="skills" minHeight="80vh" rootMargin="1200px">
                 <SectionErrorBoundary><Skills /></SectionErrorBoundary>
-              </LazySection>
-              <LazySection sectionId="services" minHeight="50vh">
-                <SectionErrorBoundary><Services /></SectionErrorBoundary>
               </LazySection>
               <SectionErrorBoundary><Projects /></SectionErrorBoundary>
               <LazySection sectionId="contact" minHeight="60vh">
