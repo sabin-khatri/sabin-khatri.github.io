@@ -13,7 +13,7 @@ const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative bg-section pt-12 pb-10 overflow-hidden">
+    <footer className="relative bg-section pt-12 pb-16 sm:pb-12 overflow-hidden">
       {/* Top accent line */}
       <div
         className="absolute top-0 left-0 right-0 h-px"
@@ -53,7 +53,7 @@ const Footer = () => {
           {/* Copyright */}
           <div className="text-center md:text-right">
             <p className="text-slate-500 text-xs font-mono mb-1">© {year} Sabin Khatri</p>
-            <p className="text-white/40 text-[9px] uppercase tracking-widest">Built with React & ThreeJS</p>
+            <p className="text-white/40 text-[9px] uppercase tracking-widest">Built with React &amp; Three.js</p>
           </div>
 
         </div>

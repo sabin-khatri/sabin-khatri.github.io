@@ -1,10 +1,17 @@
 @import "tailwindcss";
 
+<<<<<<< HEAD
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
 @theme inline {
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-heading: 'Outfit', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+=======
+@theme inline {
+  --font-sans: 'Space Grotesk', system-ui, sans-serif;
+  --font-heading: 'Syne', 'Space Grotesk', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+>>>>>>> d27a4267e197840fb0d6021a7be87f69791dedfc
   --color-accent: var(--os-accent);
   --color-os-text: var(--os-text);
   --color-os-muted: var(--os-muted);
@@ -34,40 +41,95 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--os-accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #0a0a0a;
+  background: var(--os-accent);
 }
 
 body {
   margin: 0;
   background: var(--os-bg);
   color: var(--os-text);
+<<<<<<< HEAD
   font-family: 'Inter', system-ui, sans-serif;
   overflow-x: hidden;
+=======
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  overflow-x: clip;
+>>>>>>> d27a4267e197840fb0d6021a7be87f69791dedfc
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 
 /* Taskbar clearance */
 .has-taskbar {
-  padding-bottom: 2.75rem;
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Keep the compact mobile dock clear of the home indicator and content. */
+.taskbar-shell {
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--os-taskbar) 94%, transparent);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.36);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
 }
 
 @media (min-width: 640px) {
   .has-taskbar {
     padding-bottom: 3rem;
   }
+
+  .taskbar-shell {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
 
 /* Theme-aware section backgrounds */
 .bg-section {
-  background-color: var(--section-bg);
+  background-color: color-mix(in srgb, var(--section-bg) 75%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition: background-color 0.35s ease;
 }
 
 .bg-os {
-  background-color: var(--os-bg);
+  background-color: color-mix(in srgb, var(--os-bg) 75%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition: background-color 0.35s ease;
+}
+
+@media (max-width: 767px) {
+  .bg-section,
+  .bg-os {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: var(--section-bg);
+  }
+  .bg-os {
+    background-color: var(--os-bg);
+  }
 }
 
 .text-os-muted {
@@ -166,6 +228,7 @@ body {
   100% { transform: translateY(-15vh); opacity: 0; }
 }
 
+
 .css-particle {
   position: absolute;
   border-radius: 50%;
@@ -173,6 +236,10 @@ body {
   filter: blur(0.5px);
   animation: floatUp linear infinite;
   will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .css-particle { animation: none; opacity: 0; }
 }
 
 /* Wallpaper styles — theme-aware */

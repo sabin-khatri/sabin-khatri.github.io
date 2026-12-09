@@ -53,7 +53,7 @@ const item = {
 };
 
 const Services = () => (
-  <section id="services" className="relative bg-section py-24 lg:py-32 overflow-hidden">
+  <section id="services" className="relative bg-section py-16 sm:py-24 lg:py-32 overflow-hidden">
     <div className="absolute inset-0 dot-grid-sm opacity-[0.04] pointer-events-none" />
     <div
       className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] pointer-events-none blur-[120px] rounded-full"
@@ -68,12 +68,12 @@ const Services = () => (
         transition={{ duration: 0.6 }}
         className="text-center mb-16 lg:mb-20"
       >
-        <span className="text-accent font-mono tracking-[0.4em] text-xs font-bold uppercase mb-3 block">
+        <span className="text-accent font-mono tracking-[0.12em] sm:tracking-[0.25em] text-xs font-bold uppercase mb-3 block">
           What I Do
         </span>
         <h2
           className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-os-text"
-          style={{ fontFamily: "'Syne', sans-serif" }}
+          style={{ fontFamily: "var(--font-heading)" }}
         >
           Services &{' '}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-orange-400">
@@ -116,7 +116,7 @@ const Services = () => (
               </div>
               <h3
                 className="text-lg font-bold text-os-text mb-2"
-                style={{ fontFamily: "'Syne', sans-serif" }}
+                style={{ fontFamily: "var(--font-heading)" }}
               >
                 {svc.title}
               </h3>

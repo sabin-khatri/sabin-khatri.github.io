@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FaSearch, FaHome, FaUser, FaFolderOpen, FaEnvelope, FaCode,
@@ -8,7 +9,7 @@ import { playOpenSound, playCloseSound, playSuccessSound } from '../utils/audio'
 import { scrollToSection } from '../utils/scroll';
 
 const COMMANDS = [
-  { id: 'home',     label: 'Home',           desc: 'Go to hero section',       icon: FaHome,       action: 'scroll' },
+  { id: 'home',     label: 'Home',  desc: 'Go to hero section',       icon: FaHome,       action: 'scroll' },
   { id: 'about',    label: 'About',          desc: 'About Sabin Khatri',       icon: FaUser,       action: 'scroll' },
   { id: 'services', label: 'Services',       desc: 'What I do & expertise',    icon: FaCode,       action: 'scroll' },
   { id: 'projects', label: 'Projects',       desc: 'View portfolio projects',  icon: FaFolderOpen, action: 'scroll' },
@@ -25,7 +26,14 @@ const CommandPalette = ({ isOpen, onClose, onOpen }) => {
   const [search, setSearch] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef(null);
+<<<<<<< HEAD
   const scrollLockRef = useRef(null);
+=======
+  const listRef = useRef(null);
+  const itemRefs = useRef([]);
+  // true only when selection moved via keyboard — avoids fighting mouse hover scroll
+  const keyboardNavRef = useRef(false);
+>>>>>>> d27a4267e197840fb0d6021a7be87f69791dedfc
 
   const filteredCommands = COMMANDS.filter(cmd =>
     cmd.label.toLowerCase().includes(search.toLowerCase()) ||
@@ -41,6 +49,7 @@ const CommandPalette = ({ isOpen, onClose, onOpen }) => {
     }
   }, [isOpen]);
 
+<<<<<<< HEAD
   useEffect(() => {
     if (!isOpen) return;
 
@@ -68,6 +77,16 @@ const CommandPalette = ({ isOpen, onClose, onOpen }) => {
       scrollLockRef.current = null;
     };
   }, [isOpen]);
+=======
+  // Keep the keyboard-selected row inside the scrollable list, without
+  // ever touching (or leaking scroll to) whatever is behind the palette.
+  useEffect(() => {
+    if (!keyboardNavRef.current) return;
+    keyboardNavRef.current = false;
+    const el = itemRefs.current[selectedIndex];
+    if (el) el.scrollIntoView({ block: 'nearest' });
+  }, [selectedIndex]);
+>>>>>>> d27a4267e197840fb0d6021a7be87f69791dedfc
 
   const handleSelect = (cmd) => {
     playSuccessSound();
@@ -82,9 +101,11 @@ const CommandPalette = ({ isOpen, onClose, onOpen }) => {
   const handleKeyDown = (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
+      keyboardNavRef.current = true;
       setSelectedIndex(prev => Math.min(prev + 1, filteredCommands.length - 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
+      keyboardNavRef.current = true;
       setSelectedIndex(prev => Math.max(prev - 1, 0));
     } else if (e.key === 'Enter' && filteredCommands[selectedIndex]) {
       e.preventDefault();
@@ -130,10 +151,22 @@ const CommandPalette = ({ isOpen, onClose, onOpen }) => {
               <span className="text-[10px] text-slate-500 font-mono border border-slate-700 px-1.5 py-0.5 rounded hidden sm:inline">ESC</span>
             </div>
 
+<<<<<<< HEAD
             {/* Same scroll pattern as Music Player / Settings */}
             <div
               data-lenis-prevent="true"
               className="flex-1 min-h-0 overflow-y-auto p-2 custom-scrollbar"
+=======
+            {/* Fixed max-height so the window itself never grows.
+                data-lenis-prevent + overscrollBehavior:contain keep scroll
+                fully local: wheel here scrolls only this list; wheel
+                anywhere else (header, footer, backdrop) reaches the page
+                behind, exactly like Settings / Music player. */}
+            <div
+              ref={listRef}
+              data-lenis-prevent="true"
+              className="max-h-[50vh] sm:max-h-[300px] overflow-y-auto p-2 custom-scrollbar"
+>>>>>>> d27a4267e197840fb0d6021a7be87f69791dedfc
               style={{ overscrollBehavior: 'contain' }}
             >
               {filteredCommands.length > 0 ? (
@@ -142,6 +175,7 @@ const CommandPalette = ({ isOpen, onClose, onOpen }) => {
                   return (
                     <button
                       key={cmd.id}
+                      ref={(el) => { itemRefs.current[idx] = el; }}
                       onClick={() => handleSelect(cmd)}
                       onMouseEnter={() => setSelectedIndex(idx)}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-mono transition-colors text-left ${

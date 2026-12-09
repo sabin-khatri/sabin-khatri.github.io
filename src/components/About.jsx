@@ -1,10 +1,9 @@
 import React, { useState, useRef, useCallback, useEffect, memo } from 'react';
 // eslint-disable-next-line no-unused-vars
 import { motion, useInView } from 'framer-motion';
-import { FaDownload, FaCheckCircle, FaRocket } from 'react-icons/fa';
-import OrbitingSkills from './ui/orbiting-skills';
+import { FaDownload, FaRocket } from 'react-icons/fa';
 import GithubGraph from './ui/GithubGraph';
-import resume from '../assets/resume/resume.pdf';
+import resume from '../assets/resume/Sabin-khatri.pdf';
 
 const SKILL_CHIPS = ['React', 'Vite', 'Tailwind', 'Three.js', 'Node.js', 'TypeScript'];
 
@@ -13,20 +12,23 @@ const AnimatedCounter = ({ to, trigger }) => {
   useEffect(() => {
     if (!trigger) return;
     let startTime;
+    let frameId;
     const duration = 2000;
     const step = (timestamp) => {
       if (!startTime) startTime = timestamp;
       const progress = Math.min((timestamp - startTime) / duration, 1);
       setCount(Math.floor(progress * to));
-      if (progress < 1) requestAnimationFrame(step);
+      if (progress < 1) frameId = requestAnimationFrame(step);
     };
-    requestAnimationFrame(step);
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
   }, [to, trigger]);
   return <span>{count}{to >= 10 ? '+' : ''}</span>;
 };
 
 const MovingBorderBtn = ({
-  as: Tag = 'button',
+  // eslint-disable-next-line no-unused-vars
+  as: Component = 'button',
   href,
   onClick,
   children,
@@ -40,7 +42,7 @@ const MovingBorderBtn = ({
   const [hovered, setHovered] = useState(false);
 
   return (
-    <Tag
+    <Component
       href={href}
       onClick={disabled ? undefined : onClick}
       onMouseEnter={() => setHovered(true)}
@@ -64,13 +66,11 @@ const MovingBorderBtn = ({
       >
         {children}
       </div>
-    </Tag>
+    </Component>
   );
 };
 
 const About = () => {
-  const [status, setStatus] = useState('idle');
-  const [progress, setProgress] = useState(0);
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
 
@@ -80,26 +80,6 @@ const About = () => {
     sectionRef.current.style.setProperty('--mx', `${e.clientX - left}px`);
     sectionRef.current.style.setProperty('--my', `${e.clientY - top}px`);
   }, []);
-
-  const handleDownload = () => {
-    if (status !== 'idle') return;
-    setStatus('downloading');
-    let p = 0;
-    const interval = setInterval(() => {
-      p += Math.random() * 25;
-      if (p >= 100) {
-        p = 100;
-        clearInterval(interval);
-        setStatus('completed');
-        const a = document.createElement('a');
-        a.href = resume;
-        a.download = 'Sabin-Khatri-Resume.pdf';
-        a.click();
-        setTimeout(() => { setStatus('idle'); setProgress(0); }, 2000);
-      }
-      setProgress(p);
-    }, 150);
-  };
 
   return (
     <section
@@ -115,50 +95,36 @@ const About = () => {
       />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10 w-full min-w-0">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="mx-auto max-w-4xl">
 
           {/* Orbiting Skills — tablet+ only */}
-          <motion.div
-            className="hidden md:flex lg:col-span-5 justify-center relative order-2 lg:order-1 min-w-0"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.8 }}
-          >
-            <div className="absolute inset-0 blur-[120px] rounded-full" style={{ background: 'rgba(var(--accent-rgb), 0.05)' }} />
-            <div className="relative w-full max-w-[280px] sm:max-w-[340px] lg:max-w-[400px] aspect-square">
-              <OrbitingSkills />
-            </div>
-          </motion.div>
-
           {/* Content */}
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6 md:space-y-8 text-center lg:text-left order-1 lg:order-2 min-w-0 w-full">
+          <div className="space-y-5 sm:space-y-6 md:space-y-8 text-center min-w-0 w-full">
 
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={isInView ? { opacity: 1, x: 0 } : {}}
               transition={{ duration: 0.6 }}
             >
-              <span className="text-accent font-mono tracking-[0.25em] sm:tracking-[0.4em] text-[10px] sm:text-xs font-bold uppercase block mb-2">
+              <span className="text-accent font-mono tracking-[0.12em] sm:tracking-[0.25em] text-[10px] sm:text-xs font-bold uppercase block mb-2">
                 Introduction
               </span>
-              <h2 className="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.1] mb-4 sm:mb-6 break-words">
+              <h2 className="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl font-black tracking-tighter leading-[1.1] mb-4 sm:mb-6 break-words text-balance">
                 About{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-orange-400 to-accent drop-shadow-sm">
                   Me.
                 </span>
               </h2>
-              <div className="h-1 w-14 sm:w-20 bg-accent mx-auto lg:mx-0 rounded-full" />
+              <div className="h-1 w-14 sm:w-20 bg-accent mx-auto rounded-full" />
             </motion.div>
 
             <motion.p
-              className="text-sm sm:text-base md:text-lg lg:text-xl text-slate-400 leading-relaxed max-w-full sm:max-w-xl lg:max-w-2xl mx-auto lg:mx-0 font-light px-1 sm:px-0"
+              className="text-sm sm:text-base md:text-lg lg:text-xl text-slate-400 leading-relaxed max-w-2xl mx-auto font-light px-1 sm:px-0"
               initial={{ opacity: 0 }}
               animate={isInView ? { opacity: 1 } : {}}
               transition={{ delay: 0.2 }}
             >
-              I am <span className="text-os-text font-semibold">Sabin Khatri</span>, a passionate Frontend
-              developer crafting high-performance digital experiences. I specialize in turning complex ideas into{' '}
-              <span className="text-accent">pixel-perfect</span> realities.
+              I’m a frontend developer in Nepal building React interfaces, dashboards, and responsive web experiences that make information easier to use.
             </motion.p>
 
             {/* Mobile skill chips (replaces orbiting animation) */}
@@ -166,7 +132,7 @@ const About = () => {
               initial={{ opacity: 0, y: 12 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.3 }}
-              className="flex flex-wrap justify-center lg:hidden gap-2 px-1"
+              className="flex flex-wrap justify-center gap-2 px-1"
             >
               {SKILL_CHIPS.map((skill) => (
                 <span
@@ -179,17 +145,17 @@ const About = () => {
               ))}
             </motion.div>
 
-            <div className="flex justify-center lg:justify-start gap-6 sm:gap-10 md:gap-16">
+            <div className="flex justify-center gap-6 sm:gap-10 md:gap-16">
               {[
-                { to: 2, label: 'Years Exp.' },
-                { to: 12, label: 'Projects' },
+                { to: 4, label: 'Featured Projects' },
+                { to: 6, label: 'Core Technologies' },
               ].map((s, i) => (
                 <motion.div
                   key={s.label}
                   initial={{ opacity: 0, y: 20 }}
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
                   transition={{ delay: 0.4 + i * 0.1 }}
-                  className="flex flex-col items-center lg:items-start"
+                  className="flex flex-col items-center"
                 >
                   <span className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white leading-none">
                     <AnimatedCounter to={s.to} trigger={isInView} />
@@ -202,21 +168,19 @@ const About = () => {
             </div>
 
             <motion.div
-              className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-1 sm:pt-2 justify-center lg:justify-start w-full max-w-md sm:max-w-none mx-auto lg:mx-0"
+              className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-1 sm:pt-2 justify-center w-full max-w-md sm:max-w-none mx-auto"
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.6 }}
             >
               <MovingBorderBtn
-                onClick={handleDownload}
-                disabled={status !== 'idle'}
+                as="a"
+                href={resume}
+                download="Sabin-Khatri-Resume.pdf"
                 innerClass="border border-accent/20 text-white justify-center"
                 style={{ background: 'rgba(var(--accent-rgb), 0.1)' }}
               >
-                <div className="absolute left-0 bottom-0 h-[2px] bg-accent transition-all" style={{ width: `${progress}%` }} />
-                {status === 'idle' && <><FaDownload /> Download CV</>}
-                {status === 'downloading' && `Processing ${Math.floor(progress)}%`}
-                {status === 'completed' && <><FaCheckCircle /> Done</>}
+                <FaDownload /> Download Resume
               </MovingBorderBtn>
 
               <MovingBorderBtn

@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import Projects from './components/Projects';
 import BootScreen from './components/BootScreen';
 import Taskbar from './components/Taskbar';
 import DraggableWindow from './components/DraggableWindow';
@@ -18,18 +19,17 @@ import ScrollProgress from './components/ScrollProgress';
 import CustomCursor from './components/CustomCursor';
 import LazySection from './components/LazySection';
 import SectionErrorBoundary from './components/SectionErrorBoundary';
+import ShaderWallpaper from './components/ShaderWallpaper';
 import { SettingsProvider, useSettings } from './lib/SettingsContext';
 import { playOpenSound, ensureContext, setSoundEnabled, setSoundProfile } from './utils/audio';
 import { scrollToTop, preloadAllSections } from './utils/scroll';
 
 const About = lazy(() => import('./components/About'));
-const Projects = lazy(() => import('./components/Projects'));
 const Skills = lazy(() => import('./components/Skills'));
 const Contact = lazy(() => import('./components/Contact'));
 const Footer = lazy(() => import('./components/Footer'));
 const MusicPlayer = lazy(() => import('./components/MusicPlayer'));
 const ExperienceWindow = lazy(() => import('./components/ExperienceWindow'));
-const Services = lazy(() => import('./components/Services'));
 
 const IDLE_TIMEOUT_MS = 45000;
 
@@ -40,20 +40,23 @@ const Spinner = () => (
 );
 
 function AppContent() {
-  const { crtScanlines, soundEnabled, soundProfile } = useSettings();
+  const { crtScanlines, soundEnabled, soundProfile, wallpaper } = useSettings();
   const [hasBooted, setHasBooted] = useState(() => sessionStorage.getItem('hasBooted') === 'true');
   const [windows, setWindows] = useState([]);
   const [activeWindow, setActiveWindow] = useState(null);
-  const [topZIndex, setTopZIndex] = useState(10);
+  const [topZIndex, setTopZIndex] = useState(700);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isIdle, setIsIdle] = useState(false);
   const idleTimerRef = useRef(null);
   const isIdleRef = useRef(false);
   const lenisRef = useRef(null);
+<<<<<<< HEAD
 
   const isAnyOverlayOpen = !hasBooted || isCommandPaletteOpen || isShortcutsOpen || windows.length > 0;
 
+=======
+>>>>>>> d27a4267e197840fb0d6021a7be87f69791dedfc
   const openWindowTypes = windows.map(w => w.type);
 
   useEffect(() => {
@@ -90,34 +93,45 @@ function AppContent() {
   useEffect(() => {
     if (!hasBooted) return;
     const preload = () => preloadAllSections();
-    const t = setTimeout(preload, 800);
+    const t = setTimeout(preload, 350);
     return () => clearTimeout(t);
   }, [hasBooted]);
 
   useEffect(() => {
     if (!hasBooted) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 0.8,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 1,
+      wheelMultiplier: 0.95,
       smoothTouch: false,
-      touchMultiplier: 2,
+      touchMultiplier: 1.4,
       infinite: false,
       prevent: (node) => Boolean(node?.closest?.('[data-lenis-prevent]')),
     });
     lenisRef.current = lenis;
+<<<<<<< HEAD
+=======
+    window.__portfolioLenis = lenis;
+>>>>>>> d27a4267e197840fb0d6021a7be87f69791dedfc
 
+    let frameId;
     function raf(time) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      frameId = requestAnimationFrame(raf);
     }
-    requestAnimationFrame(raf);
+    frameId = requestAnimationFrame(raf);
 
     return () => {
+      cancelAnimationFrame(frameId);
       lenis.destroy();
+<<<<<<< HEAD
+=======
+      if (window.__portfolioLenis === lenis) delete window.__portfolioLenis;
+>>>>>>> d27a4267e197840fb0d6021a7be87f69791dedfc
       lenisRef.current = null;
     };
   }, [hasBooted]);
@@ -134,6 +148,7 @@ function AppContent() {
   }, [hasBooted]);
 
   useEffect(() => {
+<<<<<<< HEAD
     const lenis = lenisRef.current;
     if (!lenis || !hasBooted) return;
 
@@ -147,6 +162,22 @@ function AppContent() {
   }, [isCommandPaletteOpen, isShortcutsOpen, hasBooted]);
 
   const openWindow = useCallback((type) => {
+=======
+    if (isCommandPaletteOpen) {
+      document.body.style.overflow = 'hidden';
+      if (lenisRef.current) lenisRef.current.stop();
+    } else {
+      document.body.style.overflow = hasBooted ? '' : 'hidden';
+      if (lenisRef.current) lenisRef.current.start();
+    }
+    return () => {
+      document.body.style.overflow = '';
+      if (lenisRef.current) lenisRef.current.start();
+    };
+  }, [isCommandPaletteOpen, hasBooted]);
+
+  const openWindow = useCallback((type, params = null) => {
+>>>>>>> d27a4267e197840fb0d6021a7be87f69791dedfc
     if (type === 'shortcuts') { setIsShortcutsOpen(true); return; }
 
     const existing = windows.find(w => w.type === type);
@@ -154,12 +185,12 @@ function AppContent() {
       const newZ = topZIndex + 1;
       setTopZIndex(newZ);
       setActiveWindow(type);
-      setWindows(prev => prev.map(w => w.type === type ? { ...w, zIndex: newZ } : w));
+      setWindows(prev => prev.map(w => w.type === type ? { ...w, zIndex: newZ, params: params || w.params } : w));
       return;
     }
 
     if (type !== 'shortcuts') {
-      const displayNames = { terminal: 'Terminal', music: 'Music Player', settings: 'Settings', timeline: 'Experience' };
+      const displayNames = { terminal: 'Terminal', music: 'Music Player', settings: 'Settings', timeline: 'Experience', casestudy: 'Case Study' };
       const appName = displayNames[type] || type;
       toast.success(`Opening ${appName}...`, { id: `open-${type}` });
     }
@@ -169,7 +200,7 @@ function AppContent() {
     const newZIndex = topZIndex + 1;
     setTopZIndex(newZIndex);
     setActiveWindow(type);
-    setWindows(prev => [...prev, { id, type, zIndex: newZIndex }]);
+    setWindows(prev => [...prev, { id, type, zIndex: newZIndex, params }]);
   }, [windows, topZIndex]);
 
   const closeWindow = useCallback((id) => {
@@ -199,9 +230,14 @@ function AppContent() {
     document.addEventListener('click', unlockAudio);
     document.addEventListener('keydown', unlockAudio);
 
+    const onTerminal = () => openWindow('terminal');
     const onMusic = () => openWindow('music');
+    const onSettings = () => openWindow('settings');
     const onTimeline = () => openWindow('timeline');
+
+    window.addEventListener('open-terminal', onTerminal);
     window.addEventListener('open-music', onMusic);
+    window.addEventListener('open-settings', onSettings);
     window.addEventListener('open-timeline', onTimeline);
 
     const handleKeyDown = (e) => {
@@ -220,7 +256,9 @@ function AppContent() {
     return () => {
       document.removeEventListener('click', unlockAudio);
       document.removeEventListener('keydown', unlockAudio);
+      window.removeEventListener('open-terminal', onTerminal);
       window.removeEventListener('open-music', onMusic);
+      window.removeEventListener('open-settings', onSettings);
       window.removeEventListener('open-timeline', onTimeline);
       window.removeEventListener('keydown', handleKeyDown, { capture: true });
       events.forEach(evt => window.removeEventListener(evt, onActivity));
@@ -228,7 +266,7 @@ function AppContent() {
     };
   }, [resetIdleTimer, startIdleTimer, openWindow, wakeFromScreensaver]);
 
-  const renderWindow = (win) => {
+  const renderWindow = (win, stackIndex = 0) => {
     const close = () => closeWindow(win.id);
     const focus = () => focusWindow(win.id, win.type);
 
@@ -256,7 +294,7 @@ function AppContent() {
     if (!frames[win.type]) return null;
 
     return (
-      <DraggableWindow key={win.id} isOpen type={win.type} zIndex={win.zIndex} onFocus={focus}>
+      <DraggableWindow key={win.id} isOpen type={win.type} zIndex={win.zIndex} onFocus={focus} stackIndex={stackIndex}>
         {frames[win.type]}
       </DraggableWindow>
     );
@@ -272,10 +310,11 @@ function AppContent() {
 
       {crtScanlines && hasBooted && <div className="crt-overlay" aria-hidden="true" />}
       {hasBooted && <ScrollProgress />}
+      {hasBooted && ['shader', 'matrix', 'codestream'].includes(wallpaper) && <ShaderWallpaper type={wallpaper} />}
 
       <div
         className={`min-h-screen transition-opacity duration-700 ${hasBooted ? 'opacity-100 has-taskbar' : 'opacity-0 pointer-events-none'}`}
-        style={{ background: 'var(--os-bg)', color: 'var(--os-text)' }}
+        style={{ color: 'var(--os-text)' }}
         aria-hidden={!hasBooted}
       >
         {hasBooted && <Navbar />}
@@ -286,15 +325,10 @@ function AppContent() {
               <LazySection sectionId="about" minHeight="80vh">
                 <SectionErrorBoundary><About /></SectionErrorBoundary>
               </LazySection>
-              <LazySection sectionId="services" minHeight="50vh">
-                <SectionErrorBoundary><Services /></SectionErrorBoundary>
-              </LazySection>
-              <LazySection sectionId="projects" minHeight="60vh">
-                <SectionErrorBoundary><Projects /></SectionErrorBoundary>
-              </LazySection>
-              <LazySection sectionId="skills" minHeight="100vh">
+              <LazySection sectionId="skills" minHeight="80vh" rootMargin="1200px">
                 <SectionErrorBoundary><Skills /></SectionErrorBoundary>
               </LazySection>
+              <SectionErrorBoundary><Projects /></SectionErrorBoundary>
               <LazySection sectionId="contact" minHeight="60vh">
                 <SectionErrorBoundary><Contact /></SectionErrorBoundary>
               </LazySection>
