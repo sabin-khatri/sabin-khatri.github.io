@@ -50,6 +50,9 @@ function AppContent() {
   const [isIdle, setIsIdle] = useState(false);
   const idleTimerRef = useRef(null);
   const isIdleRef = useRef(false);
+  const lenisRef = useRef(null);
+
+  const isAnyOverlayOpen = !hasBooted || isCommandPaletteOpen || isShortcutsOpen || windows.length > 0;
 
   const openWindowTypes = windows.map(w => w.type);
 
@@ -103,7 +106,9 @@ function AppContent() {
       smoothTouch: false,
       touchMultiplier: 2,
       infinite: false,
+      prevent: (node) => Boolean(node?.closest?.('[data-lenis-prevent]')),
     });
+    lenisRef.current = lenis;
 
     function raf(time) {
       lenis.raf(time);
@@ -113,6 +118,7 @@ function AppContent() {
 
     return () => {
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, [hasBooted]);
 
@@ -126,6 +132,19 @@ function AppContent() {
     }
     return () => { document.body.style.overflow = ''; };
   }, [hasBooted]);
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis || !hasBooted) return;
+
+    const lockScroll = isCommandPaletteOpen || isShortcutsOpen;
+    if (lockScroll) lenis.stop();
+    else lenis.start();
+
+    return () => {
+      lenis.start();
+    };
+  }, [isCommandPaletteOpen, isShortcutsOpen, hasBooted]);
 
   const openWindow = useCallback((type) => {
     if (type === 'shortcuts') { setIsShortcutsOpen(true); return; }

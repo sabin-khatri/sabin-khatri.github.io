@@ -25,6 +25,7 @@ const CommandPalette = ({ isOpen, onClose, onOpen }) => {
   const [search, setSearch] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef(null);
+  const scrollLockRef = useRef(null);
 
   const filteredCommands = COMMANDS.filter(cmd =>
     cmd.label.toLowerCase().includes(search.toLowerCase()) ||
@@ -38,6 +39,34 @@ const CommandPalette = ({ isOpen, onClose, onOpen }) => {
       setSelectedIndex(0);
       setTimeout(() => inputRef.current?.focus(), 80);
     }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const html = document.documentElement;
+    const body = document.body;
+    scrollLockRef.current = {
+      htmlOverflow: html.style.overflow,
+      bodyOverflow: body.style.overflow,
+      bodyPaddingRight: body.style.paddingRight,
+    };
+
+    const scrollbarWidth = window.innerWidth - html.clientWidth;
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      const saved = scrollLockRef.current;
+      if (!saved) return;
+      html.style.overflow = saved.htmlOverflow;
+      body.style.overflow = saved.bodyOverflow;
+      body.style.paddingRight = saved.bodyPaddingRight;
+      scrollLockRef.current = null;
+    };
   }, [isOpen]);
 
   const handleSelect = (cmd) => {
@@ -73,20 +102,21 @@ const CommandPalette = ({ isOpen, onClose, onOpen }) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          data-command-palette="true"
           className="fixed inset-0 z-[9990] flex items-start justify-center pt-[12vh] sm:pt-[15vh] px-4"
           onClick={() => { playCloseSound(); onClose(); }}
         >
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" aria-hidden="true" />
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: -16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -16 }}
             transition={{ type: 'spring', stiffness: 400, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-lg backdrop-blur-xl border border-os rounded-xl shadow-2xl overflow-hidden"
+            className="relative z-10 w-full max-w-lg backdrop-blur-xl border border-os rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[min(520px,78vh)]"
             style={{ background: 'color-mix(in srgb, var(--os-card) 95%, transparent)', borderColor: 'var(--os-border)' }}
           >
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-800">
+            <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-800 shrink-0">
               <FaSearch className="text-slate-400 shrink-0" />
               <input
                 ref={inputRef}
@@ -100,7 +130,12 @@ const CommandPalette = ({ isOpen, onClose, onOpen }) => {
               <span className="text-[10px] text-slate-500 font-mono border border-slate-700 px-1.5 py-0.5 rounded hidden sm:inline">ESC</span>
             </div>
 
-            <div data-lenis-prevent="true" className="max-h-[50vh] sm:max-h-[300px] overflow-y-auto p-2 custom-scrollbar">
+            {/* Same scroll pattern as Music Player / Settings */}
+            <div
+              data-lenis-prevent="true"
+              className="flex-1 min-h-0 overflow-y-auto p-2 custom-scrollbar"
+              style={{ overscrollBehavior: 'contain' }}
+            >
               {filteredCommands.length > 0 ? (
                 filteredCommands.map((cmd, idx) => {
                   const Icon = cmd.icon;
@@ -135,7 +170,7 @@ const CommandPalette = ({ isOpen, onClose, onOpen }) => {
               )}
             </div>
 
-            <div className="px-4 py-2 border-t border-slate-800 flex flex-wrap items-center gap-3 text-[10px] font-mono text-slate-500">
+            <div className="px-4 py-2 border-t border-slate-800 flex flex-wrap items-center gap-3 text-[10px] font-mono text-slate-500 shrink-0">
               <span><kbd className="px-1 py-0.5 rounded bg-slate-800 border border-slate-700">↑↓</kbd> navigate</span>
               <span><kbd className="px-1 py-0.5 rounded bg-slate-800 border border-slate-700">↵</kbd> open</span>
               <span><kbd className="px-1 py-0.5 rounded bg-slate-800 border border-slate-700">Esc</kbd> close</span>
